@@ -56,8 +56,8 @@ class KafkaDomainEventPublisher implements DomainEventPublisher {
 		String eventType = event.getClass().getSimpleName();
 		try {
 			RecordMetadata recordMetadata = kafkaTemplate.send(composeRecord(event)).join().getRecordMetadata();
-			KAFKA_LOGGER.info("published {} partition={} offset={}",
-					eventType, recordMetadata.partition(), recordMetadata.offset());
+			KAFKA_LOGGER.info("published {} key={} partition={} offset={}",
+					eventType, DomainEventEnvelope.messageKey(event), recordMetadata.partition(), recordMetadata.offset());
 		} catch (RuntimeException exception) {
 			KAFKA_LOGGER.error(
 					"lost {} event={} aggregate={} cause={} action=\"POST /api/administration/read-models/rebuild\"",
@@ -72,7 +72,7 @@ class KafkaDomainEventPublisher implements DomainEventPublisher {
 		String correlationId = CorrelationContext.currentCorrelationId();
 		String envelopeJson = jsonMapper.writeValueAsString(DomainEventEnvelope.wrap(event, correlationId, jsonMapper));
 		ProducerRecord<String, String> producerRecord =
-				new ProducerRecord<>(topic, DomainEventEnvelope.screeningKey(event), envelopeJson);
+				new ProducerRecord<>(topic, DomainEventEnvelope.messageKey(event), envelopeJson);
 		producerRecord.headers().add(CORRELATION_ID_HEADER, correlationId.getBytes(StandardCharsets.UTF_8));
 		return producerRecord;
 	}

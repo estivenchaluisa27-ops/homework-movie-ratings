@@ -10,12 +10,16 @@ public record SynchronizationProperties(
 		SynchronizationMode mode,
 		Eventual eventual,
 		BoxOfficeReport boxOfficeReport,
+		MovieRatingRanking movieRatingRanking,
 		boolean rebuildOnStartup) {
 
 	public record Eventual(String topic, String consumerGroup, Duration artificialDelay) {
 	}
 
 	public record BoxOfficeReport(String cron) {
+	}
+
+	public record MovieRatingRanking(String cron) {
 	}
 
 }

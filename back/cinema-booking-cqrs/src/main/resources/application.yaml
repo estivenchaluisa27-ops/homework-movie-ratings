@@ -50,4 +50,6 @@ cinema:
       artificial-delay: 0ms
     box-office-report:
       cron: "*/30 * * * * *"
+    movie-rating-ranking:
+      cron: "*/30 * * * * *"
     rebuild-on-startup: true

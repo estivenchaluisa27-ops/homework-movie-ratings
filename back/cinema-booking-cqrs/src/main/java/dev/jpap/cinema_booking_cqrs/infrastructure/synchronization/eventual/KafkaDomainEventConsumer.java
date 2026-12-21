@@ -56,7 +56,7 @@ class KafkaDomainEventConsumer {
 			projectionDispatcher.dispatch(envelope.unwrap(jsonMapper), SynchronizationMode.EVENTUAL);
 		} catch (RuntimeException exception) {
 			SYNCHRONIZATION_LOGGER.error(
-					"{} partition={} offset={} screening={} not projected cause={} "
+					"{} partition={} offset={} key={} not projected cause={} "
 							+ "action=\"POST /api/administration/read-models/rebuild\"",
 					SynchronizationMode.EVENTUAL,
 					consumerRecord.partition(),

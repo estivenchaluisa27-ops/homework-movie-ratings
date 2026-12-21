@@ -6,6 +6,7 @@ public final class ReadModelKeys {
 
 	public static final String EVERY_KEY_PATTERN = "cinema:*";
 	public static final String CINEMA_COMPLEXES = "cinema:cinema-complexes";
+	public static final String TOP_RATED_MOVIES = "cinema:top-rated-movies";
 
 	private ReadModelKeys() {
 	}
@@ -28,6 +29,14 @@ public final class ReadModelKeys {
 
 	public static String boxOfficeReport(LocalDate date) {
 		return "cinema:box-office-report:%s".formatted(date);
+	}
+
+	public static String movieRatings(long movieId) {
+		return "cinema:movie-ratings:%d".formatted(movieId);
+	}
+
+	public static String movieRatingSummary(long movieId) {
+		return "cinema:movie-rating-summary:%d".formatted(movieId);
 	}
 
 }

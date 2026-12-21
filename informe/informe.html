@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe: consulta del promedio de calificaciones en cinema-booking-cqrs</title>
+<style>
+  @page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1c1c1c; margin: 0; }
+  h1, h2, h3, h4 { color: #14406b; line-height: 1.2; }
+  h1 { font-size: 22pt; margin: 0 0 6mm 0; }
+  h2 { font-size: 15pt; margin: 0 0 3mm 0; padding-bottom: 1.5mm; border-bottom: 1.5pt solid #14406b; }
+  h3 { font-size: 12pt; margin: 6mm 0 2mm 0; }
+  h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm 0; }
+  p { margin: 0 0 2.6mm 0; text-align: justify; }
+  ul, ol { margin: 0 0 2.6mm 0; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #eef1f5; padding: 0 1mm; border-radius: 2px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; background: #f4f6f9; border: 0.6pt solid #c9d2dc; border-radius: 3px; padding: 2.5mm 3mm; white-space: pre-wrap; word-break: break-word; margin: 0 0 3mm 0; line-height: 1.35; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 3.5mm 0; font-size: 8.8pt; }
+  th, td { border: 0.6pt solid #b8c2cc; padding: 1.3mm 1.8mm; vertical-align: top; text-align: left; }
+  th { background: #e6edf5; color: #14406b; font-weight: 600; }
+  tr { page-break-inside: avoid; }
+  .cover { text-align: center; padding-top: 38mm; }
+  .cover .kicker { letter-spacing: 2px; text-transform: uppercase; font-size: 10pt; color: #5a6b7d; margin-bottom: 6mm; }
+  .cover .subtitle { font-size: 13pt; color: #333; margin: 2mm 0 14mm 0; }
+  .cover .meta { display: inline-block; text-align: left; font-size: 10pt; line-height: 1.7; border-top: 1pt solid #14406b; border-bottom: 1pt solid #14406b; padding: 4mm 8mm; }
+  .page-break { page-break-before: always; }
+  .toc li { list-style: none; margin-left: -6mm; }
+  figure { margin: 2mm 0 4mm 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 118mm; border: 0.6pt solid #b8c2cc; border-radius: 3px; }
+  figure.tall img { max-height: 150mm; width: auto; }
+  figure.wide img { max-height: 90mm; }
+  figcaption { font-size: 8.6pt; color: #445; margin-top: 1.2mm; text-align: center; font-style: italic; }
+  .pair { display: flex; gap: 3mm; page-break-inside: avoid; margin-bottom: 3mm; }
+  .pair figure { flex: 1; margin: 0; }
+  .pair figure img { max-height: 95mm; max-width: 100%; }
+  .callout { background: #f0f6fc; border-left: 3pt solid #14406b; padding: 2mm 3mm; margin: 0 0 3mm 0; font-size: 9.4pt; }
+  .warn { background: #fff7e8; border-left: 3pt solid #b26a00; }
+  .small { font-size: 8.6pt; color: #445; }
+  .diagram { display: flex; align-items: stretch; gap: 2.5mm; margin: 2mm 0 4mm 0; page-break-inside: avoid; }
+  .diagram .col { flex: 1; border: 0.8pt solid #14406b; border-radius: 4px; padding: 2mm; background: #f7fafd; font-size: 8.2pt; }
+  .diagram .col b { display: block; color: #14406b; margin-bottom: 1mm; font-size: 8.8pt; }
+  .arrow { align-self: center; font-size: 14pt; color: #14406b; font-weight: 700; }
+  .ok { color: #146c2e; font-weight: 600; }
+  .bad { color: #a11d1d; font-weight: 600; }
+  .refs li { margin-bottom: 1.6mm; font-size: 9.2pt; }
+  .page-footer { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ===================== PORTADA ===================== -->
+<section class="cover">
+  <div class="kicker">Arquitecturas Orientadas a Eventos · Actividad CQRS</div>
+  <h1>Consulta del promedio de calificaciones de películas</h1>
+  <div class="subtitle">Análisis CQRS, diseño e implementación en <code>cinema-booking-cqrs</code></div>
+  <div class="meta">
+    <strong>Repositorio:</strong> github.com/estivenchaluisa27-ops/cinema-booking-cqrs (fork de jpmorillom1/cinema-booking-cqrs)<br>
+    <strong>Etiqueta de entrega:</strong> <code>stage-4-movie-ratings</code><br>
+    <strong>Autor:</strong> estivenchaluisa27-ops<br>
+    <strong>Fecha:</strong> 20 de diciembre de 2026<br>
+    <strong>Documento:</strong> informe técnico (código fuente HTML en <code>informe/informe.html</code>)
+  </div>
+</section>
+
+<!-- ===================== INDICE ===================== -->
+<section class="page-break">
+  <h2>Contenido</h2>
+  <ol class="toc">
+    <li>1. Resumen ejecutivo</li>
+    <li>2. Introducción y planteamiento</li>
+    <li>3. Marco conceptual: CQRS y consistencia eventual</li>
+    <li>4. Análisis de la consulta y decisión</li>
+    <li>5. Diseño de la solución</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;5.1 Modelo de escritura</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;5.2 Modelo de lectura en Redis</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;5.3 Consulta programada del ranking</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;5.4 Estrategias de sincronización y tolerancia a fallos</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;5.5 API, validaciones y frontend</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;5.6 Inventario de cambios</li>
+    <li>6. Verificación y evidencias experimentales</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.1 Pruebas automatizadas</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.2 Experimento E1: calificación aceptada y modelo de lectura</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.3 Experimento E2: consistencia inmediata frente a consistencia eventual</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.4 Experimento E3: reemplazo de una calificación</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.5 Experimento E4: reglas de negocio</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.6 Experimento E5: las consultas se sirven solo desde Redis</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.7 Experimento E6: eventos duplicados y fuera de orden</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.8 Experimento E7: caída de Kafka en modo eventual</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.9 Experimento E8: PostgreSQL frente a Redis al crecer el volumen</li>
+    <li>&nbsp;&nbsp;&nbsp;&nbsp;6.10 Experimento E9: rebuild bajo demanda</li>
+    <li>7. Discusión y limitaciones</li>
+    <li>8. Conclusiones</li>
+    <li>9. Referencias</li>
+    <li>Anexo A. Reproducción de los experimentos</li>
+    <li>Anexo B. Trazabilidad de la evidencia</li>
+  </ol>
+</section>
+
+<!-- ===================== 1. RESUMEN ===================== -->
+<section class="page-break">
+  <h2>1. Resumen ejecutivo</h2>
+  <p>La actividad pide analizar en términos de CQRS la consulta del <strong>promedio de calificaciones de una película</strong> y construir la solución en la aplicación de cine. La aplicación ya separa comandos (PostgreSQL) y consultas (Redis) con sincronización inmediata, eventual por Kafka, programada y bajo demanda. Sobre esa base se añadió la funcionalidad completa de calificaciones:</p>
+  <ul>
+    <li><strong>Escritura:</strong> agregado <code>MovieRating</code>, comando <code>RateMovie</code> (<code>POST /api/movie-ratings</code>), reglas de elegibilidad (compra confirmada y función iniciada), evento <code>MovieRated</code> con clave Kafka <code>movieId</code> y tabla <code>movie_rating</code> con restricción única <code>(movie_id, customer_id)</code>.</li>
+    <li><strong>Lectura:</strong> el proyector idempotente <code>MovieRatingProjector</code> mantiene <code>cinema:movie-ratings:{movieId}</code> y <code>cinema:movie-rating-summary:{movieId}</code>; el job <code>TopRatedMoviesScheduledJob</code> recalcula cada 30 s <code>cinema:top-rated-movies</code>; la cartelera muestra promedio y número de calificaciones; la interfaz incluye diálogo de calificación y la página «Mejor calificadas».</li>
+    <li><strong>Evidencia:</strong> 51 pruebas automatizadas en 11 clases sin fallos; 9 experimentos reproducibles con capturas de la interfaz web, de Redis Insight y de Kafka UI, más registros <code>CMD</code>, <code>QRY</code>, <code>SYNC</code>, <code>KAFKA</code>, <code>JOB</code> y <code>HTTP</code>.</li>
+  </ul>
+  <p>Hallazgos principales:</p>
+  <table>
+    <tr><th>Pregunta</th><th>Resultado medido</th></tr>
+    <tr><td>¿Las consultas leen solo Redis?</td><td>Sí: al alterar PostgreSQL la respuesta HTTP no cambió; al alterar el ranking en Redis la web sirvió el valor alterado y el job programado lo corrigió en el siguiente ciclo; al borrar las claves las respuestas quedaron vacías (0.00 / 0 y lista vacía) hasta ejecutar el rebuild.</td></tr>
+    <tr><td>¿Cuánto cuesta la lectura cuando crece el volumen?</td><td>En PostgreSQL el promedio de una película pasó de 0.111 ms (20 filas) a 13.856 ms (100 020 filas), ×125, y el ranking de 0.856 ms a 27.754 ms, ×32. La lectura CQRS en Redis se mantuvo igual: 1.2 ms → 0.9 ms de media en el log <code>QRY</code> y 2.4 ms → 2.0 ms por HTTP.</td></tr>
+    <tr><td>¿Se nota la consistencia eventual?</td><td>Sí: en modo <code>EVENTUAL</code> con 20 calificaciones, el lag hasta la proyección fue de 17–221 ms sin retraso artificial, 10.2–47.5 s con retraso de 2 s y 5.3–99.7 s con retraso de 5 s; los 20 POST respondieron 201 en 1.4–1.6 s en total. En <code>IMMEDIATE</code> el 20/20 se proyectó en el mismo hilo HTTP (lag 12–140 ms, media 21.5 ms).</td></tr>
+    <tr><td>¿Qué pasa si Kafka está caído en modo eventual?</td><td>El POST respondió 201 aunque tardó 2 071 ms (2 018 ms en servidor); PostgreSQL registró la nueva calificación (promedio 3.60) pero Redis y la web siguieron mostrando 4.40. El log registró <code>KAFKA ERROR lost MovieRated … cause=TimeoutException</code>. Tras reiniciar Kafka la divergencia persistió y solo el rebuild (HTTP 200, <code>keyCount=129</code>, 100 ms) la corrigió.</td></tr>
+    <tr><td>¿El proyector tolera duplicados y desorden?</td><td>Sí: un evento duplicado exacto se consumió y no modificó el hash ni el resumen (guarda <code>ratedAt</code>); las pruebas cubren duplicado, evento viejo y reemplazo.</td></tr>
+  </table>
+</section>
+
+<!-- ===================== 2. INTRODUCCION ===================== -->
+<section class="page-break">
+  <h2>2. Introducción y planteamiento</h2>
+  <p><code>cinema-booking-cqrs</code> es una aplicación demostrativa de venta de entradas para una cadena ficticia de cines (<strong>CineCentral</strong>). La versión base (etapas <code>stage-1-single-database</code> a <code>stage-3-kafka-eventual</code> descritas en el repositorio original) ya resolvía la cartelera, la selección de butacas, la compra, la consulta de entradas y su cancelación, con PostgreSQL como modelo de escritura y Redis como modelo de lectura, sincronizados de forma inmediata o eventual mediante Kafka.</p>
+  <p>La actividad añade una funcionalidad nueva y pide analizarla desde CQRS:</p>
+  <ol>
+    <li><strong>Calificar una película</strong> con 1 a 5 estrellas, solo si el cliente tiene una compra confirmada y la función ya empezó; una nueva calificación reemplaza la anterior.</li>
+    <li><strong>Consultar el promedio de calificaciones</strong> de una película (<code>round(avg(stars), 2)</code> y número de calificaciones) y mostrarlo en la cartelera y en un endpoint propio.</li>
+    <li><strong>Consultar las películas mejor calificadas</strong> mediante una consulta programada cuyo resultado se refresca periódicamente.</li>
+  </ol>
+  <h3>2.1 Objetivos</h3>
+  <ul>
+    <li>Analizar el costo y las implicaciones de calcular el promedio directamente en PostgreSQL frente a mantener un modelo de lectura en Redis.</li>
+    <li>Implementar el lado de comandos respetando la arquitectura hexagonal y las reglas de negocio existentes.</li>
+    <li>Implementar el modelo de lectura con proyección idempotente, consulta programada y reconstrucción bajo demanda.</li>
+    <li>Verificar el comportamiento con pruebas automatizadas y con experimentos reales en los cuatro modos de sincronización, incluyendo fallos (Kafka caído, eventos duplicados, claves alteradas o ausentes).</li>
+  </ul>
+  <h3>2.2 Alcance y decisiones previas</h3>
+  <ul>
+    <li>Se trabaja sobre un <em>fork</em> propio del repositorio con la misma estructura de módulos (<code>back/cinema-booking-cqrs</code>, <code>front</code>, <code>compose.yaml</code>).</li>
+    <li>Se conservan las convenciones del proyecto descritas en <code>CLAUDE.md</code>: dominio sin dependencias de framework, puertos y adaptadores, proyectores idempotentes, consultas solo Redis, logs y experiencia de sincronización.</li>
+    <li>No se añade autenticación: el cliente se elige entre los cinco clientes sembrados; el backend valida existencia de cliente y película.</li>
+    <li>No se implementa Outbox por ser una decisión pedagógica explícita del proyecto: en modo eventual un fallo de Kafka puede perder el evento y se corrige con el rebuild.</li>
+  </ul>
+</section>
+
+<!-- ===================== 3. MARCO ===================== -->
+<section class="page-break">
+  <h2>3. Marco conceptual: CQRS y consistencia eventual</h2>
+  <p><strong>CQRS</strong> (Command Query Responsibility Segregation) separa las operaciones que cambian estado (comandos) de las que lo leen (consultas), permitiendo modelos distintos para cada lado. El lado de comandos valida reglas de negocio sobre un modelo rico y persiste en la base transaccional; el lado de consultas se sirve de modelos de lectura desnormalizados, optimizados para cada vista y actualizables de forma independiente.</p>
+  <p>Cuando el modelo de lectura vive en otro almacén (aquí Redis), aparece la <strong>consistencia eventual</strong>: tras confirmar un comando, las consultas pueden devolver el estado anterior durante un intervalo. La sincronización se puede resolver de varias formas:</p>
+  <table>
+    <tr><th>Estrategia</th><th>Ventaja</th><th>Riesgo o costo</th></tr>
+    <tr><td>Inmediata (en la petición)</td><td>Lecturas siempre al día</td><td>Acopla la latencia y disponibilidad del comando al modelo de lectura</td></tr>
+    <tr><td>Eventual (mensajería)</td><td>Desacopla y absorbe picos</td><td>Ventana de inconsistencia; entregas duplicadas o fuera de orden; posible pérdida sin Outbox</td></tr>
+    <tr><td>Programada (job)</td><td>Ideal para agregados globales costosos</td><td>Datos con antigüedad acotada por el periodo</td></tr>
+    <tr><td>Bajo demanda (rebuild)</td><td>Recupera la consistencia y permite regenerar el modelo</td><td>Borra y reconstruye todas las claves; coste proporcional al volumen</td></tr>
+  </table>
+  <p>Para que la mensajería sea segura se exige <strong>idempotencia</strong> en los proyectores (<em>Idempotent Receiver</em>, Hohpe y Woolf): procesar dos veces el mismo mensaje debe dejar el mismo estado que procesarlo una vez. En este proyecto se aplica con operaciones idempotentes por naturaleza (por ejemplo, escribir un conjunto de butacas) y, para las calificaciones, con una guarda temporal por cliente y película.</p>
+  <p>Un <strong>agregado</strong> (Evans) es la unidad de consistencia transaccional: agrupa entidades y valores que deben cambiar juntos. En esta solución <code>MovieRating</code> es un agregado pequeño que protege el rango de estrellas y registra su evento de dominio; las condiciones de elegibilidad se consultan mediante un puerto porque involucran datos de otros agregados (compras y funciones) y no deben duplicarse en el agregado.</p>
+</section>
+
+<!-- ===================== 4. ANALISIS ===================== -->
+<section class="page-break">
+  <h2>4. Análisis de la consulta y decisión</h2>
+  <h3>4.1 La consulta en el lado de escritura</h3>
+  <p>Si la consulta se resolviera directamente sobre PostgreSQL, el promedio por película sería una agregación con filtro por <code>movie_id</code> y el ranking una agregación global con <code>join</code> y <code>group by</code>:</p>
+  <pre>select round(avg(stars), 2) as average, count(*) as rating_count
+from movie_rating
+where movie_id = :movieId;
+
+select movie.id as movie_id, movie.title,
+       round(avg(movie_rating.stars), 2) as average, count(*) as rating_count
+from movie_rating
+join movie on movie.id = movie_rating.movie_id
+group by movie.id, movie.title
+order by average desc, rating_count desc, movie.id;</pre>
+  <p>Con 20 filas (5 de la película) PostgreSQL ejecuta la primera consulta en 0.111 ms mediante <code>Seq Scan</code> y la segunda en 0.856 ms. Al crecer a 100 020 calificaciones (100 005 de la película) los tiempos pasaron a 13.856 ms y 27.754 ms: el costo es lineal con el número de filas escaneadas (detalle en la sección 6.9). Además, este camino obliga a que el lado de consultas conozca el esquema de escritura y compita por los mismos recursos, lo que contradice la regla de arquitectura del proyecto («el lado de consultas no toca el dominio ni Postgres»).</p>
+  <h3>4.2 La consulta como modelo de lectura</h3>
+  <p>La alternativa CQRS mantiene el resultado ya calculado en Redis:</p>
+  <ul>
+    <li><strong>Promedio por película:</strong> <code>GET cinema:movie-rating-summary:{movieId}</code>, una cadena JSON de tamaño constante (<code>{movieId, average, ratingCount}</code>). Cuesta O(1) por lectura, independientemente del número de calificaciones almacenadas.</li>
+    <li><strong>Ranking:</strong> <code>GET cinema:top-rated-movies</code>, una cadena JSON con la lista ya ordenada y numerada, recalculada por un job programado y por el rebuild.</li>
+    <li><strong>Detalle por cliente:</strong> <code>cinema:movie-ratings:{movieId}</code> es un hash <code>customerId → {stars, ratedAt}</code> que permite recalcular el resumen de forma determinista y descartar duplicados o eventos antiguos.</li>
+  </ul>
+  <p>Los costos se trasladan al lado de escritura y a los jobs, donde se pueden controlar y escalar por separado. La sección 5.2 explica el diseño y la 7 discute sus compensaciones.</p>
+  <h3>4.3 Requisitos y decisión</h3>
+  <table>
+    <tr><th>Requisito</th><th>Cumplimiento</th></tr>
+    <tr><td>Calificar solo si el cliente vio la película (compra confirmada y función iniciada)</td><td>Reglas <code>MovieNotWatchedException</code> y <code>ScreeningNotStartedException</code> (HTTP 422) con prueba de integración</td></tr>
+    <tr><td>Estrellas entre 1 y 5</td><td><code>InvalidRatingStarsException</code> en el agregado (HTTP 422) y restricción <code>check</code> en la tabla</td></tr>
+    <tr><td>Una calificación por cliente y película; recalificar reemplaza</td><td>Restricción única y búsqueda previa en el handler; conserva <code>movieRatingId</code></td></tr>
+    <tr><td>Promedio con dos decimales y conteo</td><td><code>MovieRatingSummaries</code> y <code>round(avg(stars), 2)</code> en SQL</td></tr>
+    <tr><td>Ranking por promedio descendente y número de calificaciones descendente</td><td><code>TopRatedMoviesScheduledJob</code> con desempate final por <code>movie.id</code></td></tr>
+    <tr><td>Consultas servidas solo desde Redis</td><td><code>MovieRatingQueryPort</code> implementado por <code>MovieRatingRedisAdapter</code>; la cartelera lee el resumen de Redis</td></tr>
+    <tr><td>Idempotencia y recuperación</td><td>Guarda <code>ratedAt</code>, rebuild completo y job programado</td></tr>
+  </table>
+  <div class="callout"><strong>Decisión registrada en el ADR 0001</strong> (<code>docs/adr/0001-consulta-promedio-calificaciones-postgres-vs-redis.md</code>): se sirve el promedio y el ranking exclusivamente desde modelos de lectura en Redis, mantenidos por proyección de <code>MovieRated</code>, por un job programado y por el rebuild; la consulta directa a PostgreSQL se conserva solo como referencia y como origen del job y del rebuild.</div>
+</section>
+
+<!-- ===================== 5. DISENO ===================== -->
+<section class="page-break">
+  <h2>5. Diseño de la solución</h2>
+  <div class="diagram">
+    <div class="col"><b>1. Comando</b><code>POST /api/movie-ratings</code><br>Valida cliente, película, compra confirmada y función iniciada; delega el rango de estrellas al agregado <code>MovieRating</code>.</div>
+    <div class="arrow">→</div>
+    <div class="col"><b>2. Escritura</b>PostgreSQL tabla <code>movie_rating</code> (una fila por cliente y película). Evento <code>MovieRated</code> registrado en el agregado.</div>
+    <div class="arrow">→</div>
+    <div class="col"><b>3. Sincronización</b>Según el modo: inmediata en el hilo HTTP, o Kafka con clave <code>movieId</code> y retraso artificial opcional.</div>
+    <div class="arrow">→</div>
+    <div class="col"><b>4. Proyección</b><code>MovieRatingProjector</code> escribe hash y resumen en Redis. El job cada 30 s recalcula el ranking.</div>
+    <div class="arrow">→</div>
+    <div class="col"><b>5. Consulta</b>La web y la API leen solo Redis: resumen por película, ranking y promedios de la cartelera.</div>
+  </div>
+  <h3>5.1 Modelo de escritura</h3>
+  <h4>Agregado <code>MovieRating</code></h4>
+  <ul>
+    <li>Campos: <code>MovieRatingId</code> (UUID), <code>MovieId</code>, <code>CustomerId</code>, <code>stars</code> (1–5) y <code>ratedAt</code>.</li>
+    <li><code>MovieRating.rate(...)</code> crea el agregado y registra <code>MovieRated</code>; <code>changeStars(...)</code> valida y registra un nuevo <code>MovieRated</code> con el mismo identificador; <code>restore(...)</code> reconstruye desde persistencia sin registrar eventos.</li>
+    <li>Ambos métodos lanzan <code>InvalidRatingStarsException</code> si las estrellas están fuera de 1..5, antes de modificar el estado.</li>
+  </ul>
+  <h4>Comando <code>RateMovieCommandHandler</code></h4>
+  <ol>
+    <li>Verifica que el cliente exista (si no, <code>NotFoundException</code>, HTTP 404).</li>
+    <li>Verifica que la película exista (HTTP 404).</li>
+    <li>Consulta <code>MovieRatingEligibility.hasConfirmedPurchase(customerId, movieId)</code>: debe existir una compra <code>CONFIRMED</code> del cliente para una función de esa película; si no, <code>MovieNotWatchedException</code> (HTTP 422).</li>
+    <li>Consulta <code>hasStartedScreening(customerId, movieId, now)</code>: alguna función comprada de esa película debe tener <code>starts_at ≤ now</code>; si no, <code>ScreeningNotStartedException</code> (HTTP 422).</li>
+    <li>Busca una calificación previa del cliente para la película: si existe, la reemplaza; si no, crea una nueva.</li>
+    <li>Reemplaza la correlación con el <code>movieRatingId</code>, persiste y publica los eventos del agregado.</li>
+  </ol>
+  <p>Todo ocurre dentro de <code>TransactionalCommandExecution</code>, de modo que la publicación se realiza después del commit (<code>TransactionSynchronization#afterCommit</code>). El puerto <code>MovieRatingEligibility</code> está implementado por <code>MovieRatingEligibilityPersistenceAdapter</code> con tres consultas <code>exists</code> de solo lectura sobre <code>movie</code>, <code>ticket_purchase</code> y <code>screening</code>.</p>
+  <h4>Evento <code>MovieRated</code></h4>
+  <pre>{
+  "eventId": "e147a1b8-…", "eventType": "MovieRated",
+  "occurredAt": "2026-12-21T03:30:29.487851Z",
+  "aggregateId": "44eba049-…", "correlationId": "44eba049-…",
+  "payload": { "eventId": "…", "occurredAt": "…", "movieRatingId": {"value": "…"},
+               "movieId": {"value": 1}, "customerId": {"value": 1}, "stars": 5 }
+}</pre>
+  <p><code>DomainEventEnvelope.messageKey</code> usa el <code>movieId</code> como clave de la partición para <code>MovieRated</code> (antes solo existían eventos de compra, con clave <code>screeningId</code>). Así todas las calificaciones de una misma película llegan a la misma partición y conservan su orden relativo. En la ejecución observada, las claves 1, 2, 3 y 4 se asignaron a las particiones 0, 2, 2 y 1 respectivamente.</p>
+  <h4>Persistencia</h4>
+  <pre>-- V3__create_movie_rating_table.sql (esquema cinema)
+create table movie_rating (
+    id uuid primary key,
+    movie_id bigint not null references movie (id),
+    customer_id bigint not null references customer (id),
+    stars integer not null check (stars between 1 and 5),
+    rated_at timestamptz not null,
+    constraint movie_rating_unique_customer_movie unique (movie_id, customer_id)
+);</pre>
+</section>
+
+<section class="page-break">
+  <h3>5.2 Modelo de lectura en Redis</h3>
+  <table>
+    <tr><th>Clave</th><th>Tipo</th><th>Contenido</th><th>Actualización</th></tr>
+    <tr><td><code>cinema:movie-ratings:{movieId}</code></td><td>Hash</td><td><code>customerId</code> → <code>{"stars":5,"ratedAt":"…"}</code></td><td><code>MovieRated</code>, rebuild</td></tr>
+    <tr><td><code>cinema:movie-rating-summary:{movieId}</code></td><td>String JSON</td><td><code>{"movieId":4,"average":4.40,"ratingCount":5}</code></td><td><code>MovieRated</code>, rebuild</td></tr>
+    <tr><td><code>cinema:top-rated-movies</code></td><td>String JSON</td><td><code>{"generatedAt":"…","movies":[{"position":1,"movieId":1,"title":"…","average":4.20,"ratingCount":5}, …]}</code></td><td><code>TopRatedMoviesScheduledJob</code>, rebuild</td></tr>
+  </table>
+  <h4>Proyector idempotente</h4>
+  <p><code>MovieRatingProjector</code> implementa <code>ReadModelProjector</code> y se declara interesado solo en <code>MovieRated</code>. Al recibir un evento:</p>
+  <ol>
+    <li>Lee <code>HGET cinema:movie-ratings:{movieId} customerId</code>.</li>
+    <li>Si ya hay un valor y <code>evento.occurredAt ≤ valor.ratedAt</code>, termina sin cambios (evento duplicado o más antiguo que el ya proyectado).</li>
+    <li>En caso contrario escribe el nuevo par <code>{stars, ratedAt}</code> en el hash.</li>
+    <li>Lee todos los pares del hash, calcula con <code>MovieRatingSummaries</code> el promedio con dos decimales y <code>HALF_UP</code> (0.00 cuando no hay calificaciones) y guarda el resumen en <code>cinema:movie-rating-summary:{movieId}</code>.</li>
+  </ol>
+  <p>El resultado es determinista y tolerante a reentregas y a eventos que llegan tarde: el estado final depende solo del par (<code>stars</code>, <code>ratedAt</code>) más reciente de cada cliente. El costo es que cada evento relee el hash completo de la película (ver limitaciones en la sección 7).</p>
+  <h4>Cartelera enriquecida</h4>
+  <p><code>ShowtimesRedisAdapter</code> sigue calculando las butacas disponibles en el momento de la lectura (<code>SCARD</code>) y ahora añade a cada película <code>averageRating</code> y <code>ratingCount</code> leídos de <code>cinema:movie-rating-summary:{movieId}</code> (0.00 y 0 si la clave no existe). El contrato <code>MovieShowtimesView</code> expone ambos campos y el frontend los muestra con estrellas y texto «4,2 (5)» o «Sin calificaciones».</p>
+  <h4>Consulta bajo demanda</h4>
+  <p><code>MovieRatingRedisAdapter</code> implementa <code>MovieRatingQueryPort</code>: <code>findRatingSummary</code> hace un <code>GET</code> del resumen (devuelve 0.00/0 si falta) y <code>findTopRatedMovies</code> hace un <code>GET</code> del ranking (devuelve lista vacía si falta). Ambas lecturas se instrumentan con <code>QueryExecutionLogger</code> (log <code>QRY</code>, <code>redis=…ms</code>).</p>
+</section>
+
+<section class="page-break">
+  <h3>5.3 Consulta programada del ranking</h3>
+  <p><code>TopRatedMoviesScheduledJob</code> se ejecuta con el cron <code>cinema.synchronization.movie-rating-ranking.cron</code> (por defecto <code>*/30 * * * * *</code>, configurable por <code>CINEMA_SYNCHRONIZATION_MOVIERATINGRANKING_CRON</code>). En cada ejecución:</p>
+  <ol>
+    <li>Consulta PostgreSQL:
+      <pre>select movie.id as movie_id, movie.title,
+       round(avg(movie_rating.stars), 2) as average, count(*) as rating_count
+from movie_rating
+join movie on movie.id = movie_rating.movie_id
+group by movie.id, movie.title
+order by average desc, rating_count desc, movie.id</pre></li>
+    <li>Numera las posiciones desde 1 y arma <code>TopRatedMoviesView</code> con <code>generatedAt</code>.</li>
+    <li>Escribe <code>cinema:top-rated-movies</code> con <code>SET</code> y registra <code>[JOB] TopRatedMovies movies=N total=Xms</code>.</li>
+    <li>Si PostgreSQL falla, captura <code>DataAccessException</code> y registra <code>[JOB] TopRatedMovies failed cause=…</code> sin detener el scheduler.</li>
+  </ol>
+  <p>El ranking se lee con un solo <code>GET</code>. El rebuild al arrancar y el rebuild bajo demanda invocan el mismo método <code>updateTopRatedMovies()</code>, por lo que el ranking se regenera tras cualquier reconstrucción. La prueba <code>shouldRecalculateRankingFromPostgresWhenScheduledJobRuns</code> verifica el orden (promedio descendente, empate 2 vs 3 resuelto por número de calificaciones, empate 3 vs 4 resuelto por id) y el de <code>shouldRestoreMovieRatingReadModelsWhenRebuilt</code> verifica que un valor manipulado en Redis se restaura desde PostgreSQL.</p>
+  <h3>5.4 Estrategias de sincronización y tolerancia a fallos</h3>
+  <table>
+    <tr><th>Estrategia</th><th>Cómo se actualiza lo relativo a calificaciones</th></tr>
+    <tr><td>Inmediata (<code>IMMEDIATE</code>)</td><td><code>SynchronousDomainEventPublisher</code> entrega <code>MovieRated</code> a <code>ProjectionDispatcher</code> en el mismo hilo de la petición, después del commit y antes de la respuesta HTTP.</td></tr>
+    <tr><td>Eventual (<code>EVENTUAL</code>)</td><td><code>KafkaDomainEventPublisher</code> publica <code>MovieRated</code> con clave <code>movieId</code>; <code>KafkaDomainEventConsumer</code> espera el retraso artificial y lo entrega a <code>ProjectionDispatcher</code>. Si Kafka no responde en 2 s se registra <code>[KAFKA] ERROR lost MovieRated …</code> y el comando igualmente se confirma.</td></tr>
+    <tr><td>Programada</td><td><code>TopRatedMoviesScheduledJob</code> recalcula el ranking cada 30 s y <code>BoxOfficeReportScheduledJob</code> sigue con la taquilla.</td></tr>
+    <tr><td>Bajo demanda</td><td><code>ReadModelRebuilder</code> borra todas las claves <code>cinema:*</code> y reconstruye complejos, butacas, cartelera, entradas, resúmenes de calificaciones, hashes, taquilla y ranking. Se ejecuta al arrancar y en <code>POST /api/administration/read-models/rebuild</code>.</td></tr>
+  </table>
+  <h3>5.5 API, validaciones y frontend</h3>
+  <table>
+    <tr><th>Método y ruta</th><th>Descripción</th><th>Respuesta</th></tr>
+    <tr><td><code>POST /api/movie-ratings</code></td><td>Cuerpo <code>{"movieId":4,"customerId":5,"stars":5}</code></td><td>201 <code>{"movieRatingId":"…"}</code>; 400 cuerpo inválido; 404 película o cliente inexistente; 422 regla de negocio con <code>rule</code></td></tr>
+    <tr><td><code>GET /api/movies/{movieId}/rating</code></td><td>Resumen del promedio desde Redis</td><td>200 <code>{"movieId":4,"average":3.60,"ratingCount":5}</code></td></tr>
+    <tr><td><code>GET /api/top-rated-movies</code></td><td>Ranking desde Redis</td><td>200 lista ordenada con <code>position</code>, <code>movieId</code>, <code>title</code>, <code>average</code>, <code>ratingCount</code></td></tr>
+    <tr><td><code>GET /api/cinema-complexes/{id}/showtimes?date=</code></td><td>Cartelera (contrato ampliado)</td><td>200 películas con <code>averageRating</code> y <code>ratingCount</code></td></tr>
+    <tr><td><code>GET /api/administration/synchronization/status</code></td><td>Estado de administración (ampliado)</td><td>Incluye <code>movieRatingRankingCron</code></td></tr>
+  </table>
+  <p>En el frontend se añadieron <code>RatingStars</code> (estrellas llenas, medias y vacías con etiqueta accesible «Promedio X de 5 con N calificaciones»), <code>MovieRatingDialog</code> (cinco botones de estrella, envío con el cliente activo y mensajes de error de dominio por <code>rule</code>) y <code>TopRatedMoviesPage</code> en la ruta <code>/top-rated-movies</code> con enlace «Mejor calificadas» en la barra. Tras enviar una calificación, <code>ShowtimesPage</code> refresca cada segundo hasta 15 segundos para que el promedio actualizado aparezca en cuanto el evento se proyecta. <code>httpClient.ts</code> traduce las reglas <code>InvalidRatingStars</code>, <code>MovieNotWatched</code> y <code>ScreeningNotStarted</code> a mensajes en español.</p>
+</section>
+
+<section class="page-break">
+  <h3>5.6 Inventario de cambios</h3>
+  <table>
+    <tr><th>Grupo</th><th>Archivos nuevos</th><th>Archivos modificados</th></tr>
+    <tr><td>Dominio</td><td><code>domain/rating/MovieRating.java</code>, <code>MovieRatingId.java</code>; <code>domain/catalog/MovieId.java</code>; <code>domain/event/MovieRated.java</code>; <code>domain/exception/InvalidRatingStarsException.java</code>, <code>MovieNotWatchedException.java</code>, <code>ScreeningNotStartedException.java</code>; <code>domain/port/MovieRatingRepository.java</code>, <code>MovieRatingEligibility.java</code></td><td>—</td></tr>
+    <tr><td>Aplicación</td><td><code>application/command/RateMovieCommand.java</code>, <code>RateMovieCommandHandler.java</code>; <code>application/query/MovieRatingQueryPort.java</code>, <code>MovieRatingSummaryView.java</code>, <code>TopRatedMovieView.java</code></td><td><code>application/query/MovieShowtimesView.java</code></td></tr>
+    <tr><td>Infraestructura: persistencia</td><td><code>MovieRatingJpaEntity.java</code>, <code>MovieRatingJpaRepository.java</code>, <code>MovieRatingPersistenceAdapter.java</code>, <code>MovieRatingEligibilityPersistenceAdapter.java</code>; migración <code>V3__create_movie_rating_table.sql</code></td><td>—</td></tr>
+    <tr><td>Infraestructura: lectura y sincronización</td><td><code>readmodel/MovieRatingEntry.java</code>, <code>MovieRatingProjector.java</code>, <code>MovieRatingRedisAdapter.java</code>, <code>MovieRatingSummaries.java</code>, <code>TopRatedMoviesView.java</code>; <code>scheduled/TopRatedMoviesScheduledJob.java</code></td><td><code>ReadModelKeys.java</code>, <code>ShowtimesRedisAdapter.java</code>, <code>ReadModelRebuilder.java</code>, <code>DomainEventEnvelope.java</code>, <code>KafkaDomainEventPublisher.java</code>, <code>KafkaDomainEventConsumer.java</code>, <code>SynchronizationProperties.java</code>, <code>SynchronizationStatusResponse.java</code>, <code>SynchronizationAdministrationController.java</code>, <code>StartupSummaryLogger.java</code>, <code>application.yaml</code> (main y test), <code>compose.yaml</code></td></tr>
+    <tr><td>Infraestructura: web</td><td><code>web/command/MovieRatingCommandController.java</code>, <code>RateMovieRequest.java</code>, <code>MovieRatingResponse.java</code>; <code>web/query/MovieRatingQueryController.java</code></td><td>—</td></tr>
+    <tr><td>Pruebas</td><td><code>domain/rating/MovieRatingTest.java</code>; <code>infrastructure/synchronization/eventual/DomainEventEnvelopeTest.java</code>; <code>integration/MovieRatingIntegrationTest.java</code>, <code>EventualMovieRatingSynchronizationIntegrationTest.java</code>, <code>TestPurchases.java</code></td><td>—</td></tr>
+    <tr><td>Frontend</td><td><code>components/RatingStars.tsx</code>, <code>MovieRatingDialog.tsx</code>; <code>pages/TopRatedMoviesPage.tsx</code></td><td><code>App.tsx</code>, <code>NavigationBar.tsx</code>, <code>ShowtimesPage.tsx</code>, <code>MovieShowtimesCard.tsx</code>, <code>cinemaApi.ts</code>, <code>httpClient.ts</code>, <code>views.ts</code>, <code>synchronizationViews.ts</code>, <code>formatters.ts</code></td></tr>
+    <tr><td>Documentación y evidencia</td><td><code>README.md</code>; <code>docs/adr/0001-…md</code>; <code>informe/informe.pdf</code>, <code>informe/presentacion.pdf</code> y figuras; <code>experiments/</code></td><td><code>CLAUDE.md</code></td></tr>
+  </table>
+</section>
+
+<!-- ===================== 6. VERIFICACION ===================== -->
+<section class="page-break">
+  <h2>6. Verificación y evidencias experimentales</h2>
+  <p>Todas las evidencias se obtuvieron el 20 de diciembre de 2026 sobre el entorno local: backend Java 25 (Spring Boot) ejecutado desde el JAR construido, PostgreSQL, Redis y Kafka de <code>compose.yaml</code> en Docker sobre WSL Ubuntu 24.04, y la web servida por Vite contra el backend en el puerto 18080. Los experimentos en vivo usaron calendario de 30 s para el ranking salvo donde se indica (<code>*/15 * * * * *</code> para acortar la espera) y el dominio de calificaciones quedó siempre en la base de datos de desarrollo <code>cinema</code>.</p>
+  <h3>6.1 Pruebas automatizadas</h3>
+  <p>Se ejecutaron <code>gradlew.bat test</code> y, en el frontend, <code>npm run build</code> y <code>npm run lint</code>. Resultado del backend: <strong>51 pruebas, 11 clases, 0 fallos</strong> (32 pruebas y 7 clases ya existentes más 19 nuevas).</p>
+  <table>
+    <tr><th>Clase de prueba</th><th>Pruebas</th><th>Foco</th></tr>
+    <tr><td><code>CinemaBookingCqrsApplicationTests</code></td><td>1</td><td>Arranque del contexto</td></tr>
+    <tr><td><code>TicketPurchaseTest</code></td><td>4</td><td>Reglas del agregado de compra</td></tr>
+    <tr><td><code>ScreeningTest</code></td><td>14</td><td>Butacas ocupadas y disponibilidad</td></tr>
+    <tr><td><code>MovieRatingTest</code></td><td>6</td><td>Rango 1..5, evento <code>MovieRated</code>, reemplazo, restauración</td></tr>
+    <tr><td><code>DomainEventEnvelopeTest</code></td><td>2</td><td>Clave <code>movieId</code> para <code>MovieRated</code>; <code>screeningId</code> se conserva para compras</td></tr>
+    <tr><td><code>AdministrationIntegrationTest</code></td><td>3</td><td>Estado, rebuild y diagnóstico</td></tr>
+    <tr><td><code>EventualSynchronizationIntegrationTest</code></td><td>1</td><td>Flujo de compra en modo eventual</td></tr>
+    <tr><td><code>EventualMovieRatingSynchronizationIntegrationTest</code></td><td>1</td><td>Calificación y reemplazo en modo eventual (retraso 700 ms): la respuesta HTTP sale antes de que Redis cambie y luego el consumidor la actualiza</td></tr>
+    <tr><td><code>MovieRatingIntegrationTest</code></td><td>10</td><td>Flujo feliz, reemplazo, sin compra, función futura, estrellas fuera de rango, 404, consulta solo Redis, ranking programado, rebuild, duplicado/viejo/reemplazo</td></tr>
+    <tr><td><code>ReadModelSynchronizationIntegrationTest</code></td><td>2</td><td>Rebuild y sincronización de lectura existentes</td></tr>
+    <tr><td><code>TicketPurchaseIntegrationTest</code></td><td>7</td><td>Compras y cancelaciones (incluye concurrencia)</td></tr>
+  </table>
+  <h3>6.2 Experimento E1: calificación aceptada y modelo de lectura</h3>
+  <p><strong>Preparación.</strong> <code>experiments/seed-eligibility.sql</code> borra calificaciones y compras e inserta una función ya iniciada por cada una de las 4 películas (sala VIP 3, 18:00 hora local del día anterior) con una compra confirmada para cada uno de los 5 clientes: 20 compras. El backend arranca en modo <code>IMMEDIATE</code>; el rebuild de arranque deja 121 claves (sin calificaciones).</p>
+  <p><strong>Ejecución.</strong> <code>experiments/rate-batch.ps1</code> envía 20 calificaciones secuenciales (4 películas × 5 clientes). Las 20 respondieron <strong>HTTP 201</strong> (CSV <code>experiments/results/immediate.csv</code>). El log muestra la cadena completa en el hilo HTTP; la primera petición incluye el calentamiento de la JVM (568 ms en PostgreSQL, 682 ms HTTP total) y las siguientes son estables:</p>
+  <pre>22:18:49.209 [exec-1] [CMD  ] RateMovie movie=1 customer=1 stars=5 postgres=568ms
+22:18:49.222 [exec-1] [SYNC ] IMMEDIATE MovieRated projectors=1 redis=13ms lag=140ms
+22:18:49.233 [exec-1] [HTTP ] POST /api/movie-ratings 201 total=682ms
+22:18:49.296 [exec-2] [CMD  ] RateMovie movie=1 customer=2 stars=4 postgres=14ms
+22:18:49.700 [exec-2] [SYNC ] IMMEDIATE MovieRated projectors=1 redis=5ms lag=15ms
+22:18:49.701 [exec-2] [HTTP ] POST /api/movie-ratings 201 total=20ms</pre>
+  <p><strong>Resultado.</strong> PostgreSQL contiene 20 filas; Redis contiene 4 hashes de 5 campos, 4 resúmenes y el ranking. El ranking se generó en el siguiente tick del job (arranque y cada 15 s) con 4 películas:</p>
+  <table>
+    <tr><th>Puesto</th><th>Película</th><th>Promedio PostgreSQL</th><th>Resumen Redis</th></tr>
+    <tr><td>1</td><td>El último faro de Andrómeda (id 1)</td><td>4.20 / 5</td><td><code>{"movieId":1,"average":4.20,"ratingCount":5}</code></td></tr>
+    <tr><td>2</td><td>La casa de los relojes (id 2)</td><td>3.80 / 5</td><td><code>{"movieId":2,"average":3.80,"ratingCount":5}</code></td></tr>
+    <tr><td>3</td><td>Colibrí de medianoche (id 3)</td><td>3.60 / 5</td><td><code>{"movieId":3,"average":3.60,"ratingCount":5}</code></td></tr>
+    <tr><td>4</td><td>Operación Niebla Roja (id 4)</td><td>3.60 / 5</td><td><code>{"movieId":4,"average":3.60,"ratingCount":5}</code></td></tr>
+  </table>
+  <p>La igualdad entre PostgreSQL y Redis es exacta en las 4 películas (<code>round(avg(stars),2)</code> = <code>average</code> y <code>count(*)</code> = <code>ratingCount</code>), y el desempate 3 vs 4 (mismo promedio y mismo conteo) se resolvió por <code>movie.id</code> ascendente. La figura 1 muestra la cartelera con promedios y el botón «Calificar»; la figura 2, la página «Mejor calificadas».</p>
+  <div class="pair">
+    <figure class="tall"><img src="figuras/01a-web-cartelera-calificaciones.png" alt="Cartelera con promedios"><figcaption>Fig. 1. Cartelera: estrellas, promedio y conteo por película, y botón Calificar.</figcaption></figure>
+    <figure><img src="figuras/01b-web-mejor-calificadas.png" alt="Página Mejor calificadas"><figcaption>Fig. 2. Página «Mejor calificadas» con el ranking servido desde Redis.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page-break">
+  <h3>6.3 Experimento E2: consistencia inmediata frente a consistencia eventual</h3>
+  <p><strong>Diseño.</strong> Se repitió el mismo lote de 20 calificaciones (previa semilla que deja la base sin calificaciones) en cuatro configuraciones: <code>IMMEDIATE</code>; <code>EVENTUAL</code> con retraso artificial 0 ms; <code>EVENTUAL</code> con 2 s; y <code>EVENTUAL</code> con 5 s. Se registraron los tiempos del cliente (CSV), las líneas <code>CMD</code> (<code>postgres=</code>), <code>SYNC</code> (<code>redis=</code> y <code>lag=</code>), <code>HTTP</code> y <code>KAFKA</code>.</p>
+  <p><strong>Resultado.</strong> Las 20 calificaciones respondieron 201 en los cuatro casos (80/80) y PostgreSQL quedó idéntico (mismas 20 filas; promedios 4.20, 3.80, 3.60 y 3.60). Las diferencias aparecen en el momento y el hilo de la proyección:</p>
+  <table>
+    <tr><th>Métrica (lote de 20)</th><th>IMMEDIATE</th><th>EVENTUAL 0 ms</th><th>EVENTUAL 2 s</th><th>EVENTUAL 5 s</th></tr>
+    <tr><td>Aceptadas (HTTP 201)</td><td>20/20</td><td>20/20</td><td>20/20</td><td>20/20</td></tr>
+    <tr><td>Tiempo cliente total / media (CSV)</td><td>1 580 ms / 79 ms</td><td>1 375 ms / 68.8 ms</td><td>1 614 ms / 80.7 ms</td><td>1 441 ms / 72 ms</td></tr>
+    <tr><td>HTTP total media, todos (mín–máx)</td><td>54.6 ms (18–682)</td><td>50.0 ms (16–650)</td><td>59.9 ms (18–767)</td><td>53.7 ms (16–723)</td></tr>
+    <tr><td>HTTP total media sin la 1.ª (calentamiento)</td><td>21.6 ms (18–28)</td><td>18.4 ms (16–24)</td><td>22.7 ms (18–31)</td><td>18.5 ms (16–26)</td></tr>
+    <tr><td><code>CMD postgres</code> media, sin la 1.ª</td><td>12.8 ms</td><td>12.0 ms</td><td>14.0 ms</td><td>13.0 ms</td></tr>
+    <tr><td><code>SYNC redis</code> media</td><td>5.8 ms</td><td>5.0 ms</td><td>5.2 ms</td><td>5.7 ms</td></tr>
+    <tr><td><code>SYNC lag</code> mín / mediana / media / máx</td><td>12 / 15 / 21.5 / 140 ms</td><td>17 / 19 / 29.1 / 221 ms</td><td>10 164 / 28 527 / 28 640.6 / 47 526 ms</td><td>5 277 / 51 951.5 / 52 269.9 / 99 695 ms</td></tr>
+    <tr><td>Hilo de <code>SYNC</code></td><td><code>exec-1…exec-10</code> (el mismo de cada HTTP, 20/20)</td><td><code>consumer-0</code></td><td><code>consumer-0</code></td><td><code>consumer-0</code></td></tr>
+    <tr><td>Eventos publicados en Kafka</td><td>0</td><td>20 (particiones 0, 1, 2)</td><td>20 (particiones 0, 1, 2)</td><td>20 (particiones 0, 1, 2)</td></tr>
+    <tr><td>Fin de la proyección del lote</td><td>22:18:50.027 (818 ms desde el primer comando)</td><td>22:30:30.410 (729 ms desde el primer publish)</td><td>22:33:49.162 (48.1 s desde el primer publish)</td><td>22:37:42.632 (100.2 s desde el primer publish)</td></tr>
+  </table>
+  <p>Lecturas:</p>
+  <ul>
+    <li>El costo del comando (<code>CMD</code> + <code>HTTP</code>) es el mismo en los cuatro modos; en eventual el POST no espera a Redis.</li>
+    <li>En <code>IMMEDIATE</code> la proyección siempre ocurre en el mismo hilo de la petición y el lag observado (12–21 ms sin el primer evento) es el tiempo entre el commit y el dispatch.</li>
+    <li>En <code>EVENTUAL</code> el <code>lag</code> reportado es <code>ahora − occurredAt</code> al terminar la proyección: con retraso 0 ms es de decenas de milisegundos (17–25 ms sin el primer evento); con retraso de 2 s y 5 s crece de forma aproximadamente lineal con el número de eventos encolados, porque cada evento espera su propio retraso antes de ser proyectado. La ventana de inconsistencia es real y observable: la figura 3 muestra la web con el promedio anterior y la figura 4 con el actualizado.</li>
+  </ul>
+  <div class="pair">
+    <figure class="tall"><img src="figuras/02a-web-dialogo-calificacion.png" alt="Diálogo de calificación"><figcaption>Fig. 3a. Diálogo de calificación con 5 estrellas para «Operación Niebla Roja».</figcaption></figure>
+    <figure class="tall"><img src="figuras/02b-web-antes-de-actualizar.png" alt="Web antes de actualizar"><figcaption>Fig. 3b. Tras enviar la calificación (HTTP 201), la web aún muestra el promedio anterior 3,6 (5) mientras el evento espera al consumidor (0,6 s después del POST; API: 3.60).</figcaption></figure>
+    <figure class="tall"><img src="figuras/02c-web-despues-de-actualizar.png" alt="Web después de actualizar"><figcaption>Fig. 4. El refresco periódico ya muestra el nuevo promedio 4,4 (5) (8,3 s después del POST; API: 4.40).</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="figuras/04-kafka-ui-mensajes.png" alt="Mensajes de Kafka"><figcaption>Fig. 5. Kafka UI: 20 mensajes <code>MovieRated</code> en <code>cinema.ticketing.domain-events</code>, con la clave (1, 2, 3, 4) y el payload del evento.</figcaption></figure>
+    <figure><img src="figuras/04b-kafka-ui-consumidores.png" alt="Consumidores de Kafka"><figcaption>Fig. 6. Kafka UI: grupo <code>cinema-read-model-projection</code> en estado STABLE con un miembro activo.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page-break">
+  <h3>6.4 Experimento E3: reemplazo de una calificación</h3>
+  <p>En la prueba <code>MovieRatingIntegrationTest#shouldReplaceRatingWhenCustomerRatesAgain</code> el cliente 3 califica la película 2 con 2 estrellas y luego con 5. Resultado verificado: el segundo POST devuelve el mismo <code>movieRatingId</code>, la tabla tiene una única fila para (película 2, cliente 3) con 5 estrellas, el resumen queda en <code>5.00</code> con <code>ratingCount=1</code> y el hash de la película contiene solo la clave del cliente 3.</p>
+  <p>En la ejecución en vivo (figuras 3 y 4), la cliente 5 (Daniela Guamán) calificó la película 4 con 5 estrellas cuando ya tenía una calificación previa de 1 estrella: el promedio pasó de 3.60 a 4.40 con el mismo <code>ratingCount=5</code>, y el evento posterior reutilizó el mismo agregado (<code>aggregateId 06984ec3-…</code>). El log <code>SYNC</code> proyectó el reemplazo como un nuevo <code>MovieRated</code> y el hash reemplazó el valor del cliente 5 (<code>{"stars":5,"ratedAt":"2026-12-21T03:38:33.996807Z"}</code>).</p>
+  <h3>6.5 Experimento E4: reglas de negocio</h3>
+  <p>Se enviaron solicitudes inválidas con <code>curl.exe</code> contra el backend:</p>
+  <table>
+    <tr><th>Prueba</th><th>Resultado observado</th><th>Evidencia</th></tr>
+    <tr><td>Película 4, cliente 1, <code>stars=0</code></td><td><span class="bad">HTTP 422</span> <code>{"detail":"Rating stars must be between 1 and 5: 0","rule":"InvalidRatingStars"}</code>; log <code>WARN RateMovie rejected rule=InvalidRatingStars movie=4 customer=1 stars=0</code></td><td>En vivo y <code>MovieRatingTest</code> (0, −1, 6 y reemplazo inválido)</td></tr>
+    <tr><td>Película 4, cliente 5 sin compra confirmada (se eliminó su compra)</td><td><span class="bad">HTTP 422</span> <code>{"detail":"Customer 5 has no confirmed purchase for movie 4","rule":"MovieNotWatched"}</code>; log <code>WARN RateMovie rejected rule=MovieNotWatched movie=4 customer=5 stars=5</code></td><td>En vivo; la base siguió con 20 calificaciones</td></tr>
+    <tr><td>Compra cancelada, compra de otra película, cliente sin compras</td><td>HTTP 422 <code>MovieNotWatched</code></td><td><code>shouldRejectCustomerWithoutConfirmedPurchase</code></td></tr>
+    <tr><td>Función futura (compra confirmada)</td><td>HTTP 422 <code>ScreeningNotStarted</code>; al insertar una función ya iniciada para la misma película y cliente, el POST responde 201</td><td><code>shouldRejectRatingBeforeTheScreeningStarts</code></td></tr>
+    <tr><td>Película 999 o cliente 999</td><td>HTTP 404</td><td><code>shouldReturnNotFoundForUnknownMovieOrCustomer</code></td></tr>
+    <tr><td>Estrellas 0 o 6</td><td>HTTP 422 <code>InvalidRatingStars</code></td><td><code>shouldRejectStarsOutOfRange</code></td></tr>
+    <tr><td>Cuerpo mal formado o campo faltante</td><td>HTTP 400 (validación <code>@Valid</code>/Jackson; no modifica la base)</td><td>Diseño del controlador</td></tr>
+  </table>
+  <p>Durante el rechazo en vivo, el conteo de <code>movie_rating</code> se mantuvo en 20. La compra eliminada se repuso después con la semilla.</p>
+</section>
+
+<section class="page-break">
+  <h3>6.6 Experimento E5: las consultas se sirven solo desde Redis</h3>
+  <p><strong>Diseño.</strong> Tres manipulaciones deliberadas:</p>
+  <ol>
+    <li><strong>Alterar Redis:</strong> con el backend en modo <code>IMMEDIATE</code> y el job de ranking cada 15 s, se reemplazó <code>cinema:top-rated-movies</code> por un JSON falso con el título «RANKING ALTERADO A PROPOSITO» y promedio 1.00.</li>
+    <li><strong>Borrar claves:</strong> se eliminaron <code>cinema:movie-rating-summary:1</code>, <code>cinema:movie-ratings:1</code> y <code>cinema:top-rated-movies</code>.</li>
+    <li><strong>PostgreSQL alterado:</strong> cubierto por la prueba <code>shouldServeRatingSummaryAndRankingOnlyFromRedis</code> (actualiza todas las estrellas de la película 2 a 1 en SQL y la API sigue devolviendo 4.00 con 3 calificaciones).</li>
+  </ol>
+  <p><strong>Resultado.</strong></p>
+  <ul>
+    <li>La web y la API sirvieron el ranking falso sin consultar PostgreSQL: Redis Insight (figura 7a) muestra la clave alterada y la web (figura 7b) muestra «RANKING ALTERADO A PROPOSITO». En el siguiente tick del job (pestaña Workbench, 22:27:32) Redis volvió a contener el ranking correcto (figura 8a) y la web lo reflejó (figura 8b). El job midió 3 ms con 4 películas.</li>
+    <li>Tras borrar las claves, <code>GET cinema:movie-rating-summary:1</code> devolvió <code>(nil)</code>, <code>HLEN cinema:movie-ratings:1</code> devolvió 0 (figura 9a), la API respondió 0.00/0 para la película 1 y la web mostró «Todavía no hay calificaciones» (figura 9b), sin tocar PostgreSQL.</li>
+    <li>El rebuild (HTTP 200, <code>keyCount=129</code>, 84–100 ms) restauró las claves: <code>{"movieId":1,"average":4.20,"ratingCount":5}</code>, hash de tamaño 5 y ranking completo (figuras 10a y 10b). La prueba automatizada confirma el caso de PostgreSQL alterado: la lectura no cambia aunque la tabla de escritura se modifique.</li>
+  </ul>
+  <div class="pair">
+    <figure><img src="figuras/06a-redis-ranking-alterado.png" alt="Ranking alterado en Redis"><figcaption>Fig. 7a. Redis Insight: clave <code>cinema:top-rated-movies</code> reemplazada con el ranking falso.</figcaption></figure>
+    <figure><img src="figuras/06b-web-ranking-alterado.png" alt="Web con ranking alterado"><figcaption>Fig. 7b. La web sirve el ranking falso: prueba de que la consulta no consulta PostgreSQL.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="figuras/06d-redis-ranking-corregido.png" alt="Ranking corregido en Redis"><figcaption>Fig. 8a. Redis Insight (22:27:32): el job programado restauró el ranking desde PostgreSQL.</figcaption></figure>
+    <figure><img src="figuras/06c-web-ranking-corregido.png" alt="Web con ranking corregido"><figcaption>Fig. 8b. La web muestra de nuevo el ranking correcto.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="figuras/07b-redis-sin-datos.png" alt="Redis sin datos"><figcaption>Fig. 9a. Redis Insight: <code>(nil)</code> tras borrar las claves de la película 1.</figcaption></figure>
+    <figure><img src="figuras/07a-web-sin-ranking.png" alt="Web sin ranking"><figcaption>Fig. 9b. La web responde «Todavía no hay calificaciones» sin acudir a PostgreSQL.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="figuras/07d-redis-tras-rebuild.png" alt="Redis tras rebuild"><figcaption>Fig. 10a. Redis Insight (22:29:08): claves restauradas por el rebuild.</figcaption></figure>
+    <figure><img src="figuras/07c-web-tras-rebuild.png" alt="Web tras rebuild"><figcaption>Fig. 10b. La web muestra el ranking restaurado tras el rebuild.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page-break">
+  <h3>6.7 Experimento E6: eventos duplicados y fuera de orden</h3>
+  <p><strong>Diseño.</strong> En modo eventual se leyó el evento <code>MovieRated</code> ya publicado de la partición 1, offset 15 (película 4, cliente 5, 5 estrellas, <code>eventId 54bf424b-…</code>) y se produjo de nuevo, byte a byte, con <code>kafka-console-producer</code>.</p>
+  <p><strong>Resultado.</strong> El consumidor recibió el duplicado (<code>22:39:53.045 [consumer-0] [SYNC] EVENTUAL MovieRated projectors=1 redis=1ms lag=79048ms</code>). El hash <code>cinema:movie-ratings:4</code> quedó exactamente igual (cliente 5 → <code>{"stars":5,"ratedAt":"2026-12-21T03:38:33.996807Z"}</code>) y el resumen siguió en <code>{"movieId":4,"average":4.40,"ratingCount":5}</code>: la guarda <code>occurredAt &gt; ratedAt</code> descartó el duplicado sin escribir ni recalcular.</p>
+  <p>La prueba <code>shouldIgnoreDuplicateAndStaleMovieRatedEvents</code> amplía la cobertura: proyecta un evento, lo reenvía (mismos valores), envía uno más antiguo con 1 estrella (se ignora: resumen sigue 5.00/1), envía un reemplazo más reciente con 3 estrellas (5.00 → 3.00, un solo campo) y añade otro cliente con 4 estrellas (3.50/2).</p>
+  <h3>6.8 Experimento E7: caída de Kafka en modo eventual</h3>
+  <p><strong>Diseño.</strong> Con el backend en <code>EVENTUAL</code> y retraso 5 s, estado consistente (película 4: PostgreSQL y Redis en 4.40/5), se detuvo el contenedor <code>cinema-booking-cqrs-kafka-1</code> y se envió <code>POST /api/movie-ratings</code> con película 4, cliente 5, 1 estrella.</p>
+  <p><strong>Resultado.</strong></p>
+  <ol>
+    <li>La respuesta fue <strong>HTTP 201</strong> con <code>{"movieRatingId":"06984ec3-25af-4be5-9867-957f70dd1946"}</code>, tras 2 071 ms en el cliente (2 018 ms en el servidor), por el tiempo máximo de bloqueo del productor (2 s).</li>
+    <li>El log registró el comando confirmado y el evento perdido:
+      <pre>22:40:18.655 [exec-3] [CMD  ] RateMovie movie=4 customer=5 stars=1 postgres=10ms
+22:40:20.661 [exec-3] [KAFKA] ERROR lost MovieRated event=d4f641a3-… aggregate=06984ec3-… cause=TimeoutException action="POST /api/administration/read-models/rebuild"
+22:40:20.661 [exec-3] [HTTP ] POST /api/movie-ratings 201 total=2018ms</pre></li>
+    <li>Divergencia inmediata: PostgreSQL pasó a <code>3.60|5</code> (cliente 5 con 1 estrella) mientras Redis mantuvo <code>{"movieId":4,"average":4.40,"ratingCount":5}</code>. La web mostró 4,4 (5) (figura 11a) y Redis Insight confirmó 4.40 a las 22:40:52 (figura 11b).</li>
+    <li>Se reinició Kafka (estado <code>healthy</code>) y se esperaron 8 s: el evento perdido no llegó; PostgreSQL 3.60 frente a Redis 4.40 persistía.</li>
+    <li>El rebuild bajo demanda devolvió <code>{"keyCount":129,"totalMilliseconds":100}</code> (log <code>22:41:54.081 ReadModelRebuild keys=129 total=100ms</code>), Redis pasó a <code>3.60/5</code>, el hash mostró <code>{"stars":1,"ratedAt":"2026-12-21T03:40:18.648929Z"}</code>, la web mostró 3,6 (5) y sin rastro de 4,4 (figura 12a) y Redis Insight devolvió 3.60 a las 22:42:14 (figura 12b).</li>
+  </ol>
+  <div class="pair">
+    <figure class="tall"><img src="figuras/08a-web-kafka-caido-desactualizado.png" alt="Web desactualizada con Kafka caído"><figcaption>Fig. 11a. La web sigue mostrando 4,4 (5) tras confirmarse la calificación de 1 estrella con Kafka caído.</figcaption></figure>
+    <figure><img src="figuras/08b-redis-kafka-caido-desactualizado.png" alt="Redis desactualizado con Kafka caído"><figcaption>Fig. 11b. Redis Insight (22:40:52): resumen 4.40 frente a PostgreSQL 3.60.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure class="tall"><img src="figuras/08c-web-tras-rebuild-coincide.png" alt="Web tras rebuild coincide"><figcaption>Fig. 12a. Tras el rebuild la web muestra 3,6 (5), coherente con PostgreSQL.</figcaption></figure>
+    <figure><img src="figuras/08d-redis-tras-rebuild.png" alt="Redis tras rebuild"><figcaption>Fig. 12b. Redis Insight (22:42:14): el resumen ya es 3.60 y el hash contiene la calificación de 1 estrella.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page-break">
+  <h3>6.9 Experimento E8: PostgreSQL frente a Redis al crecer el volumen</h3>
+  <p><strong>Diseño.</strong> Se midió el costo de lectura con la base en su estado de 20 calificaciones y luego con un conjunto sintético: 100 000 clientes (<code>id</code> 1000–100999) y 100 000 calificaciones adicionales para la película 1 (<code>stars = (g mod 5) + 1</code>), seguido de <code>ANALYZE movie_rating; ANALYZE movie;</code>. Se ejecutó <code>EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)</code> de las dos consultas y, en paralelo, 25 lecturas HTTP de <code>GET /api/movies/1/rating</code> contra el backend (Redis), registrando <code>QRY redis=</code>, <code>HTTP total=</code> y el tiempo del cliente. Al terminar se eliminaron los datos sintéticos (la base volvió a 20 calificaciones y 5 clientes) y se reconstruyó Redis.</p>
+  <table>
+    <tr><th>Consulta PostgreSQL</th><th>20 calificaciones (5 de la película)</th><th>100 020 calificaciones (100 005 de la película)</th><th>Crecimiento</th></tr>
+    <tr><td>Promedio y conteo por película</td><td>0.111 ms de ejecución (planificación 0.837 ms); <code>Seq Scan</code>, 15 filas descartadas, <code>Buffers: shared hit=1</code></td><td>13.856 ms de ejecución (planificación 0.901 ms); <code>Seq Scan</code> de 100 020 filas, <code>shared hit=935</code>; resultado <code>3.00 | 100005</code></td><td>×125</td></tr>
+    <tr><td>Ranking (join + group by + sort)</td><td>0.856 ms; <code>HashAggregate</code> 4 filas, 20 filas de entrada</td><td>27.754 ms; <code>Seq Scan</code> 100 020 filas + <code>HashAggregate</code> 4 filas</td><td>×32</td></tr>
+  </table>
+  <table>
+    <tr><th>Lectura HTTP <code>GET /api/movies/1/rating</code> (Redis)</th><th>Con 20 calificaciones</th><th>Con 100 020 calificaciones</th></tr>
+    <tr><td>Log <code>QRY</code>: <code>redis=</code> media (mín–máx)</td><td>1.2 ms (0–7)</td><td>0.9 ms (0–1)</td></tr>
+    <tr><td>Log <code>HTTP</code>: <code>total=</code> media</td><td>2.4 ms</td><td>2.0 ms</td></tr>
+    <tr><td>Tiempo del cliente (25 lecturas secuenciales): media, mín, p50, máx</td><td>10.6 ms, 6.1, 6.7, 99.1 ms</td><td>10.5 ms, 5.5, 6.3, 110 ms</td></tr>
+  </table>
+  <p><strong>Interpretación.</strong> La consulta agregada en PostgreSQL recorre todas las calificaciones de la película (o de todas las películas para el ranking) y su costo crece linealmente con el volumen; con 20 filas es más barata que una lectura HTTP a Redis, pero la ventaja se invierte y se amplía a medida que crecen las calificaciones, además de acoplar la lectura al esquema de escritura. La lectura CQRS del resumen hace un <code>GET</code> de una cadena de tamaño constante y no depende del número de filas: sus tiempos se mantuvieron en el mismo orden en ambos escenarios. El tiempo del cliente (~10.5 ms de media, p50 ~6.5 ms) está dominado por el proceso de PowerShell que inicia cada petición HTTP y no por Redis; por eso se reportan también los tiempos del servidor.</p>
+  <div class="callout warn"><strong>Nota metodológica.</strong> El conjunto sintético se insertó directamente en PostgreSQL (sin pasar por los comandos), por lo que durante esa medición Redis siguió sirviendo el resumen previo (4.20/5). Ese experimento mide únicamente el <em>costo de lectura</em> de ambos caminos; no se usó para afirmar consistencia. Las mediciones de consistencia se realizaron con los comandos reales (E1–E7).</div>
+  <h3>6.10 Experimento E9: rebuild bajo demanda</h3>
+  <table>
+    <tr><th>Momento</th><th>Respuesta HTTP</th><th>Log <code>JOB</code></th><th>Claves esperadas</th></tr>
+    <tr><td>Arranque en modo <code>IMMEDIATE</code> (semilla: 0 calificaciones)</td><td>—</td><td><code>22:18:27.227 ReadModelRebuild keys=121 total=730ms</code></td><td>121: 1 complejos + 100 de mapa de butacas + 13 de cartelera + 1 de taquilla + 1 de ranking vacío + 5 de entradas</td></tr>
+    <tr><td>Arranque en modo <code>EVENTUAL</code> con semilla</td><td>—</td><td><code>22:34:45.455 ReadModelRebuild keys=121 total=814ms</code></td><td>121</td></tr>
+    <tr><td>Tras 20 calificaciones</td><td><code>{"keyCount":129,"totalMilliseconds":85}</code> y <code>{"keyCount":129,"totalMilliseconds":100}</code></td><td><code>22:41:54.081 keys=129 total=100ms</code></td><td>129 = 121 + 4 hashes + 4 resúmenes</td></tr>
+    <tr><td>Tras limpiar los datos sintéticos</td><td><code>{"keyCount":129,"totalMilliseconds":84}</code></td><td><code>22:43:28.075 keys=129 total=84ms</code></td><td>129; las 4 películas y el ranking coinciden con PostgreSQL</td></tr>
+  </table>
+  <p>La reconstrucción deja el modelo de lectura idéntico al que producen los proyectores para el mismo estado de PostgreSQL: hashes de 5 clientes por película, resúmenes <code>4.20 / 3.80 / 3.60 / 3.60</code> y ranking con las 4 películas en el mismo orden. Las pruebas <code>shouldRestoreMovieRatingReadModelsWhenRebuilt</code> y <code>MovieRatingIntegrationTest#shouldServeRatingSummaryAndRankingOnlyFromRedis</code> verifican además que dos rebuilds consecutivos producen el mismo número de claves y que un valor manipulado en Redis se sustituye por el calculado desde PostgreSQL.</p>
+</section>
+
+<!-- ===================== 7. DISCUSION ===================== -->
+<section class="page-break">
+  <h2>7. Discusión y limitaciones</h2>
+  <h3>7.1 Por qué el modelo de lectura en Redis es la opción adecuada aquí</h3>
+  <p>El promedio y el ranking son consultas de <strong>lectura intensiva</strong> sobre un dato que cambia poco por cliente y que se consulta mucho más de lo que se escribe (cada calificación se lee en la cartelera, en la ficha y en el ranking). Mantener el resultado precalculado convierte una agregación O(N) en un <code>GET</code> O(1) y desacopla la latencia de las consultas del tamaño y la carga de la tabla de escritura. La solución también demuestra los cuatro mecanismos de sincronización del proyecto y hace visible la consistencia eventual, que es justamente el objetivo didáctico de la actividad.</p>
+  <h3>7.2 Compensaciones y riesgos</h3>
+  <table>
+    <tr><th>Decisión</th><th>Costo o riesgo</th><th>Mitigación actual y mejora futura</th></tr>
+    <tr><td>Recalcular el resumen desde el hash en cada <code>MovieRated</code></td><td>Costo O(calificaciones de la película) por evento; con muchas calificaciones por película el proyector se vuelve el cuello de botella</td><td>Aceptable con la escala del proyecto (5 clientes). Mejora: promedio incremental con versión o marca de agua por cliente, o recálculo periódico asíncrono; exige cuidado para conservar idempotencia</td></tr>
+    <tr><td>Ranking recalculado por job cada 30 s</td><td>Antigüedad de hasta 30 s; el SQL escanea toda la tabla (<code>Seq Scan</code> de 100 020 filas en 27.754 ms)</td><td>Cron configurable; con volúmenes mayores convendría un agregado incremental por película o una vista materializada</td></tr>
+    <tr><td>Consistencia eventual en modo <code>EVENTUAL</code></td><td>La web puede mostrar el promedio anterior durante segundos (hasta 99.7 s para el lote completo con retraso 5 s)</td><td>Es el comportamiento esperado y documentado; el frontend refresca hasta 15 s y la página de laboratorio permite comparar; el rebuild fuerza la convergencia</td></tr>
+    <tr><td>Sin Outbox</td><td>Si Kafka está caído, el evento se pierde y Redis diverge hasta el siguiente rebuild (demostrado en E7)</td><td>Decisión explícita del curso; el log <code>ERROR lost MovieRated … action="POST /api/administration/read-models/rebuild"</code> indica la acción de recuperación</td></tr>
+    <tr><td>Clave <code>movieId</code> en <code>MovieRated</code></td><td>Las calificaciones de una misma película se serializan en una partición; el paralelismo entre películas se mantiene</td><td>Adecuado para el volumen esperado y necesario para ordenar los reemplazos de una película</td></tr>
+    <tr><td>Rebuild completo</td><td>Borra todas las claves <code>cinema:*</code>; con el conjunto sintético de 100 000 calificaciones el hash y el costo de reconstrucción crecerían</td><td>Operación administrativa y de arranque; en producción se haría por lotes o contra un espacio de claves nuevo</td></tr>
+    <tr><td>Rango de estrellas en dos capas</td><td>Duplicación de la regla (agregado y restricción <code>check</code>)</td><td>Defensa en profundidad: el dominio da el mensaje 422 y la base protege la integridad</td></tr>
+  </table>
+  <h3>7.3 Qué habría cambiado con la consulta directa a PostgreSQL</h3>
+  <p>Con la consulta directa no habría ventana de inconsistencia ni proyector que mantener, y con 20 filas el costo sería menor que una lectura HTTP a Redis (0.111 ms frente a 2.4 ms de servidor). Sin embargo, el costo crece con el volumen (×125 medido), el ranking global se vuelve cada vez más caro (×32), la lectura compite con las escrituras y se rompe la separación CQRS que el proyecto enseña. Para un catálogo con pocas calificaciones por película, un índice adecuado y una vista materializada podrían ser suficientes; en el escenario de la actividad, el modelo de lectura en Redis es la alternativa que se alinea con los objetivos del curso.</p>
+</section>
+
+<!-- ===================== 8. CONCLUSIONES ===================== -->
+<section class="page-break">
+  <h2>8. Conclusiones</h2>
+  <ol>
+    <li>Se completó la funcionalidad de calificaciones de películas en el lado de escritura y en el lado de lectura, respetando la arquitectura hexagonal, las reglas de negocio y las convenciones de logs y documentación del proyecto.</li>
+    <li>El promedio de calificaciones y el ranking se sirven exclusivamente desde Redis; los experimentos con claves alteradas o borradas y con PostgreSQL modificado demuestran que las consultas no dependen de la base de escritura.</li>
+    <li>La lectura CQRS escala en tiempo constante (≈1 ms en Redis y 2 ms de servidor HTTP) frente al crecimiento lineal de la agregación en PostgreSQL (0.111 ms → 13.856 ms al pasar de 20 a 100 020 calificaciones), lo que confirma la decisión registrada en el ADR 0001.</li>
+    <li>Los cuatro modos de sincronización funcionan y son observables: en <code>IMMEDIATE</code> la proyección ocurre en el hilo HTTP; en <code>EVENTUAL</code> el consumidor de Kafka proyecta con el lag configurado; el job programado recalcula el ranking; el rebuild restaura todo el modelo de lectura en unos 85–100 ms con 20 calificaciones.</li>
+    <li>El proyector es idempotente y tolera duplicados y eventos antiguos (verificado con un duplicado real en Kafka y con pruebas automatizadas).</li>
+    <li>La caída de Kafka en modo eventual evidencia la limitación conocida (sin Outbox se pierde el evento) y la utilidad del rebuild como mecanismo de recuperación: el sistema converge sin pérdida de datos en PostgreSQL.</li>
+    <li>Las 51 pruebas automatizadas, el build y el lint del frontend pasan, y las 19 figuras y los CSV y logs en <code>experiments/</code> respaldan cada afirmación de este informe.</li>
+  </ol>
+</section>
+
+<!-- ===================== 9. REFERENCIAS ===================== -->
+<section class="page-break">
+  <h2>9. Referencias</h2>
+  <ol class="refs">
+    <li>Fowler, M. (2011). <em>CQRS</em>. martinfowler.com/bliki/CQRS.html</li>
+    <li>Richardson, C. (2018). <em>Pattern: Command Query Responsibility Segregation (CQRS)</em>. microservices.io/patterns/data/cqrs.html</li>
+    <li>Kleppmann, M. (2017). <em>Designing Data-Intensive Applications</em>. O'Reilly Media. Capítulos 11 (Stream Processing) y 12 (The Future of Data Systems).</li>
+    <li>Evans, E. (2003). <em>Domain-Driven Design: Tackling Complexity in the Heart of Software</em>. Addison-Wesley.</li>
+    <li>Hohpe, G. y Woolf, B. (2003). <em>Enterprise Integration Patterns</em>. Addison-Wesley. Patrón <em>Idempotent Receiver</em>.</li>
+    <li>Vernon, V. (2013). <em>Implementing Domain-Driven Design</em>. Addison-Wesley.</li>
+    <li>PostgreSQL Global Development Group. <em>Using EXPLAIN</em>. postgresql.org/docs/current/using-explain.html</li>
+    <li>Apache Software Foundation. <em>Apache Kafka Documentation: Design, Message Delivery Semantics</em>. kafka.apache.org/documentation/</li>
+    <li>Spring. <em>Spring Data Redis Reference Documentation</em> y <em>Spring for Apache Kafka Reference Documentation</em>. docs.spring.io</li>
+    <li>Material UI. <em>MUI React component library documentation</em>. mui.com/material-ui</li>
+    <li>Repositorio base: jpmorillom1/cinema-booking-cqrs. Repositorio de entrega: github.com/estivenchaluisa27-ops/cinema-booking-cqrs, etiqueta <code>stage-4-movie-ratings</code>.</li>
+  </ol>
+</section>
+
+<!-- ===================== ANEXOS ===================== -->
+<section class="page-break">
+  <h2>Anexo A. Reproducción de los experimentos</h2>
+  <p>Requisitos: Docker con el compose levantado (<code>docker compose up -d</code>), JDK 25 y el JAR del backend construido (<code>gradlew.bat bootJar</code>). Los comandos se ejecutan desde la raíz del repositorio; los contenedores se invocan a través de WSL en el entorno usado.</p>
+  <h4>1. Semilla de elegibilidad</h4>
+  <pre>docker exec -i cinema-booking-cqrs-postgres-1 psql -U cinema -d cinema -v ON_ERROR_STOP=1 -q &lt; experiments/seed-eligibility.sql</pre>
+  <h4>2. Backend en modo inmediato o eventual</h4>
+  <pre>java -jar back/cinema-booking-cqrs/build/libs/cinema-booking-cqrs-0.0.1-SNAPSHOT.jar --server.port=18080
+# modo eventual con retraso y ranking cada 15 s:
+java -jar … --server.port=18080 --cinema.synchronization.mode=EVENTUAL \
+     --cinema.synchronization.eventual.artificial-delay=5s
+# o con variable de entorno: CINEMA_SYNCHRONIZATION_MOVIERATINGRANKING_CRON="*/15 * * * * *"</pre>
+  <h4>3. Lote de 20 calificaciones</h4>
+  <pre>powershell -NoProfile -ExecutionPolicy Bypass -File experiments/rate-batch.ps1 -Name eventual-5s
+# escribe experiments/results/&lt;nombre&gt;.csv y el log del backend queda en experiments/logs/</pre>
+  <h4>4. Rebuild y salud</h4>
+  <pre>curl -X POST http://localhost:18080/api/administration/read-models/rebuild -H "Content-Type: application/json" -d "{}"
+curl http://localhost:18080/api/administration/synchronization/status</pre>
+  <h4>5. Consultas y Redis</h4>
+  <pre>curl http://localhost:18080/api/movies/4/rating
+curl http://localhost:18080/api/top-rated-movies
+docker exec cinema-booking-cqrs-redis-1 redis-cli GET cinema:top-rated-movies
+docker exec cinema-booking-cqrs-redis-1 redis-cli HGETALL cinema:movie-ratings:4</pre>
+  <h4>6. Duplicado exacto en Kafka (E6)</h4>
+  <pre>docker exec cinema-booking-cqrs-kafka-1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic cinema.ticketing.domain-events \
+  --partition 1 --offset 15 --max-messages 1 --property print.key=true --property key.separator='|' \
+  | grep '^4|{' &gt; /tmp/dup.txt
+docker exec -i cinema-booking-cqrs-kafka-1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic cinema.ticketing.domain-events \
+  --property parse.key=true --property key.separator='|' &lt; /tmp/dup.txt</pre>
+  <h4>7. Medición de escala (E8)</h4>
+  <pre>-- inserción sintética (después se elimina con customer_id &gt;= 1000)
+insert into customer (id, full_name) select g, 'Cliente sintetico ' || g from generate_series(1000, 100999) g;
+insert into movie_rating (id, movie_id, customer_id, stars, rated_at)
+select gen_random_uuid(), 1, g, ((g % 5) + 1),
+       timestamptz '2026-12-01 12:00:00-05' + (g * interval '1 second')
+from generate_series(1000, 100999) g;
+analyze movie_rating; analyze movie;
+EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+select round(avg(stars), 2) as average, count(*) as rating_count from movie_rating where movie_id = 1;</pre>
+</section>
+
+<section class="page-break">
+  <h2>Anexo B. Trazabilidad de la evidencia</h2>
+  <table>
+    <tr><th>Evidencia</th><th>Fuente en el repositorio</th></tr>
+    <tr><td>Resultados del cliente en los 4 lotes</td><td><code>experiments/results/immediate.csv</code>, <code>eventual-0ms.csv</code>, <code>eventual-2s.csv</code>, <code>eventual-5s.csv</code></td></tr>
+    <tr><td>Logs del backend de los 4 lotes</td><td><code>experiments/logs/experiment-immediate.log</code>, <code>experiment-eventual-0ms.log</code>, <code>experiment-eventual-2s.log</code>, <code>experiment-eventual-5s.log</code></td></tr>
+    <tr><td>Scripts de semilla y lote</td><td><code>experiments/seed-eligibility.sql</code>, <code>experiments/rate-batch.ps1</code></td></tr>
+    <tr><td>Figuras 1 a 12</td><td><code>informe/figuras/01a…</code> a <code>08d…</code> (19 capturas: web, Redis Insight y Kafka UI)</td></tr>
+    <tr><td>Pruebas automatizadas</td><td><code>back/cinema-booking-cqrs/src/test/java/…</code>; informe de Gradle en <code>back/cinema-booking-cqrs/build/reports/tests/test/index.html</code></td></tr>
+    <tr><td>Decisión de arquitectura</td><td><code>docs/adr/0001-consulta-promedio-calificaciones-postgres-vs-redis.md</code></td></tr>
+    <tr><td>Presentación</td><td><code>informe/presentacion.pdf</code></td></tr>
+  </table>
+  <p class="small">Los logs de los experimentos se conservaron íntegros desde el arranque de cada backend; los tiempos y conteos citados en este informe se extrajeron de ellos y de los CSV, sin edición manual. El experimento E7 se ejecutó sobre la misma ejecución del backend usada para el lote eventual-5s; por eso su log (<code>experiment-eventual-5s.log</code>) contiene las 20 calificaciones del lote, la calificación de la interfaz (sección 6.4) y el evento perdido con el rebuild posterior (secciones 6.8 y 6.10).</p>
+</section>
+
+</body>
+</html>

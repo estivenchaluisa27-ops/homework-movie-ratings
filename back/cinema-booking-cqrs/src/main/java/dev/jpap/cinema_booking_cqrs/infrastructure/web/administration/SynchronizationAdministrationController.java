@@ -26,7 +26,8 @@ class SynchronizationAdministrationController {
 		return new SynchronizationStatusResponse(
 				synchronizationProperties.mode(),
 				synchronizationProperties.eventual().artificialDelay().toMillis(),
-				synchronizationProperties.boxOfficeReport().cron());
+				synchronizationProperties.boxOfficeReport().cron(),
+				synchronizationProperties.movieRatingRanking().cron());
 	}
 
 	@PostMapping("/read-models/rebuild")

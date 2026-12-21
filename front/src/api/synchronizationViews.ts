@@ -4,6 +4,7 @@ export interface SynchronizationStatusView {
   mode: SynchronizationMode
   artificialDelayMilliseconds: number
   boxOfficeReportCron: string
+  movieRatingRankingCron: string
 }
 
 export interface ReadModelRebuildSummary {

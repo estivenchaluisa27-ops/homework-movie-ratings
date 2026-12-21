@@ -3,24 +3,51 @@ import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import MenuItem from '@mui/material/MenuItem'
 import Select from '@mui/material/Select'
+import Snackbar from '@mui/material/Snackbar'
 import Stack from '@mui/material/Stack'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { fetchCinemaComplexes, fetchShowtimes } from '../api/cinemaApi.ts'
 import { useRemoteView } from '../api/useRemoteView.ts'
-import type { CinemaComplexView } from '../api/views.ts'
+import type { CinemaComplexView, MovieShowtimesView } from '../api/views.ts'
 import LoadingIndicator from '../components/LoadingIndicator.tsx'
+import MovieRatingDialog from '../components/MovieRatingDialog.tsx'
 import MovieShowtimesCard from '../components/MovieShowtimesCard.tsx'
+import { useActiveCustomer } from '../customers/activeCustomerContext.ts'
 import { listSelectableDates } from '../formatting/formatters.ts'
 
 const selectableDayCount = 4
+const ratingPollingIntervalInMilliseconds = 1000
+const ratingPollingTimeoutInMilliseconds = 15000
 
 function Showtimes({ cinemaComplexId, date }: { cinemaComplexId: number; date: string }) {
+  const { customerId } = useActiveCustomer()
   const loadShowtimes = useCallback(() => fetchShowtimes(cinemaComplexId, date), [cinemaComplexId, date])
-  const { view: showtimes, errorMessage } = useRemoteView(loadShowtimes)
+  const { view: showtimes, errorMessage, refresh } = useRemoteView(loadShowtimes)
+  const [movieToRate, setMovieToRate] = useState<MovieShowtimesView | null>(null)
+  const [notification, setNotification] = useState<string | null>(null)
+  const [isWaitingForRating, setIsWaitingForRating] = useState(false)
+
+  useEffect(() => {
+    if (!isWaitingForRating) {
+      return
+    }
+    const pollingInterval = setInterval(refresh, ratingPollingIntervalInMilliseconds)
+    const pollingTimeout = setTimeout(() => setIsWaitingForRating(false), ratingPollingTimeoutInMilliseconds)
+    return () => {
+      clearInterval(pollingInterval)
+      clearTimeout(pollingTimeout)
+    }
+  }, [isWaitingForRating, refresh])
+
+  function handleRated() {
+    setNotification('Calificación enviada.')
+    setIsWaitingForRating(true)
+    refresh()
+  }
 
   if (errorMessage) {
     return <Alert severity="error">{errorMessage}</Alert>
@@ -34,8 +61,22 @@ function Showtimes({ cinemaComplexId, date }: { cinemaComplexId: number; date: s
   return (
     <Stack spacing={2}>
       {showtimes.movies.map((movie) => (
-        <MovieShowtimesCard key={movie.movieId} movie={movie} />
+        <MovieShowtimesCard key={movie.movieId} movie={movie} onRate={setMovieToRate} />
       ))}
+      {movieToRate && (
+        <MovieRatingDialog
+          movie={movieToRate}
+          customerId={customerId}
+          onClose={() => setMovieToRate(null)}
+          onRated={handleRated}
+        />
+      )}
+      <Snackbar
+        open={notification !== null}
+        autoHideDuration={5000}
+        onClose={() => setNotification(null)}
+        message={notification}
+      />
     </Stack>
   )
 }

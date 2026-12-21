@@ -1,5 +1,6 @@
 package dev.jpap.cinema_booking_cqrs.infrastructure.readmodel;
 
+import dev.jpap.cinema_booking_cqrs.application.query.MovieRatingSummaryView;
 import dev.jpap.cinema_booking_cqrs.application.query.MovieShowtimesView;
 import dev.jpap.cinema_booking_cqrs.application.query.ScreeningShowtimeView;
 import dev.jpap.cinema_booking_cqrs.application.query.ShowtimesQueryPort;
@@ -9,6 +10,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -50,12 +52,23 @@ class ShowtimesRedisAdapter implements ShowtimesQueryPort {
 	}
 
 	private MovieShowtimesView withCurrentAvailability(MovieShowtimesView movie) {
+		MovieRatingSummaryView ratingSummary = readRatingSummary(movie.movieId());
 		return new MovieShowtimesView(
 				movie.movieId(),
 				movie.title(),
 				movie.durationInMinutes(),
 				movie.ageRating(),
+				ratingSummary.average(),
+				ratingSummary.ratingCount(),
 				movie.screenings().stream().map(this::withCurrentAvailability).toList());
+	}
+
+	private MovieRatingSummaryView readRatingSummary(long movieId) {
+		String summaryJson = stringRedisTemplate.opsForValue().get(ReadModelKeys.movieRatingSummary(movieId));
+		if (summaryJson == null) {
+			return new MovieRatingSummaryView(movieId, BigDecimal.ZERO.setScale(2), 0);
+		}
+		return jsonMapper.readValue(summaryJson, MovieRatingSummaryView.class);
 	}
 
 	private ScreeningShowtimeView withCurrentAvailability(ScreeningShowtimeView screening) {

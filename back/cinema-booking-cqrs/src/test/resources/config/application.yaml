@@ -15,3 +15,5 @@ cinema:
       consumer-group: cinema-test-read-model-projection
     box-office-report:
       cron: "-"
+    movie-rating-ranking:
+      cron: "-"

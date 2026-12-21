@@ -26,6 +26,9 @@ export default function NavigationBar() {
         <Button component={Link} to="/customer-tickets" color="inherit">
           Mis entradas
         </Button>
+        <Button component={Link} to="/top-rated-movies" color="inherit">
+          Mejor calificadas
+        </Button>
         <Button component={Link} to="/synchronization-lab" color="inherit">
           Laboratorio
         </Button>

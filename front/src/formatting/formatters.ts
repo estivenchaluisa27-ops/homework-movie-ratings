@@ -30,6 +30,7 @@ const isoDateFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: cinemaTimeZone,
 })
 const usdFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const averageFormatter = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 export const screeningFormatLabels: Record<ScreeningFormat, string> = {
   STANDARD: '2D',
@@ -56,6 +57,10 @@ export function isInThePast(instant: string): boolean {
 
 export function formatUsd(amount: number): string {
   return usdFormatter.format(amount)
+}
+
+export function formatAverage(average: number): string {
+  return averageFormatter.format(average)
 }
 
 export interface SelectableDate {

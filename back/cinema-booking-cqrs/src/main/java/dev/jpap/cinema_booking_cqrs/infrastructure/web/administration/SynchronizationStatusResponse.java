@@ -5,5 +5,6 @@ import dev.jpap.cinema_booking_cqrs.application.projection.SynchronizationMode;
 record SynchronizationStatusResponse(
 		SynchronizationMode mode,
 		long artificialDelayMilliseconds,
-		String boxOfficeReportCron) {
+		String boxOfficeReportCron,
+		String movieRatingRankingCron) {
 }

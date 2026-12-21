@@ -22,6 +22,8 @@ export interface MovieShowtimesView {
   title: string
   durationInMinutes: number
   ageRating: string
+  averageRating: number
+  ratingCount: number
   screenings: ScreeningShowtimeView[]
 }
 
@@ -29,6 +31,20 @@ export interface ShowtimesView {
   cinemaComplexId: number
   date: string
   movies: MovieShowtimesView[]
+}
+
+export interface MovieRatingSummaryView {
+  movieId: number
+  average: number
+  ratingCount: number
+}
+
+export interface TopRatedMovieView {
+  position: number
+  movieId: number
+  title: string
+  average: number
+  ratingCount: number
 }
 
 export interface SeatMapView {
