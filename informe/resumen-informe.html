@@ -52,8 +52,8 @@ figcaption { font-size: 7.5pt; color: #444; margin-top: 1px; text-align: center;
   <h1>Consulta del promedio de calificaciones de películas</h1>
   <div class="subtitle">Análisis CQRS, diseño e implementación en <code>cinema-booking-cqrs</code><br><span style="font-size:10pt;color:#555;">Resumen ejecutivo (máx. 5 páginas): diseño, ADR y experimentos con evidencia</span></div>
   <div class="meta">
-    <strong>Repositorio:</strong> github.com/estivenchaluisa27-ops/cinema-booking-cqrs (fork de jpmorillom1/cinema-booking-cqrs)<br>
-    <strong>Etiqueta de entrega:</strong> <code>stage-4-movie-ratings</code><br>
+    <strong>Repositorio:</strong> github.com/estivenchaluisa27-ops/homework-movie-ratings (fork de jpmorillom1/cinema-booking-cqrs)<br>
+    <strong>Etiqueta de entrega:</strong> <code>homework-movie-ratings</code><br>
     <strong>Autores:</strong>
     <ul>
       <li>Chaluisa Sebastián</li>
@@ -61,7 +61,7 @@ figcaption { font-size: 7.5pt; color: #444; margin-top: 1px; text-align: center;
       <li>Cumbicus Victor</li>
       <li>Pulamarin Lenin</li>
     </ul>
-    <strong>Fecha:</strong> 20 de diciembre de 2026<br>
+    <strong>Fecha:</strong> 21 de diciembre de 2026<br>
     <strong>Documento:</strong> resumen técnico (código fuente HTML en <code>informe/resumen-informe.html</code>)
   </div>
 </section>
@@ -216,7 +216,7 @@ figcaption { font-size: 7.5pt; color: #444; margin-top: 1px; text-align: center;
 <h2>5. Conclusión</h2>
 <p>El diseño cumple CQRS: los comandos validan reglas y persisten en PostgreSQL; las consultas responden solo desde Redis mediante modelos proyectados e idempotentes. El ADR justifica Redis frente a consulta directa a PostgreSQL (costo constante vs. crecimiento con el volumen, y desacoplamiento del modelo de lectura). Los experimentos muestran la diferencia real entre sincronización inmediata y eventual (lag medido), la convergencia, y la recuperabilidad del modelo de lectura mediante rebuild, respaldados por pruebas automatizadas e imágenes de evidencia.</p>
 <p class="small"><strong>Artefactos:</strong> <span class="mono">informe/informe.pdf</span> (informe completo), <span class="mono">docs/adr/0001-consulta-promedio-calificaciones-postgres-vs-redis.md</span>, <span class="mono">experiments/results/*.csv</span>, <span class="mono">experiments/logs/</span>, <span class="mono">informe/figuras/</span>.</p>
-<div class="doc-footer">CineCentral - cinema-booking-cqrs - stage-4-movie-ratings - Resumen ejecutivo</div>
+<div class="doc-footer">CineCentral - cinema-booking-cqrs - homework-movie-ratings - Resumen ejecutivo</div>
 </section>
 </body>
 </html>

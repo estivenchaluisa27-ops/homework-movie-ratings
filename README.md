@@ -204,7 +204,7 @@ The `experiments/` directory keeps the scripts and the raw results of the measur
 
 ## Stages
 
-The project documentation names the stages below. This delivery is published in the fork under the Git tag `stage-4-movie-ratings`:
+The project documentation names the stages below. This delivery is published in the fork under the Git tag `homework-movie-ratings`:
 
 | Stage | Content |
 |---|---|
