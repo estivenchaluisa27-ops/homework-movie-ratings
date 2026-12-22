@@ -218,5 +218,7 @@ The project documentation names the stages below. This delivery is published in 
 | Path | Content |
 |---|---|
 | `informe/informe.pdf` | Report: CQRS analysis of the average rating query, solution design, experiments and results |
+| `informe/resumen-informe.pdf` | Five-page executive summary of the report |
 | `informe/presentacion.pdf` | Presentation of the solution and its evidence |
 | `docs/adr/0001-consulta-promedio-calificaciones-postgres-vs-redis.md` | Architecture Decision Record for the rating average query |
+| `docs/adr/0002-estrategia-sincronizacion-por-vista.md` | Architecture Decision Record for the production synchronization strategy of each rating view |
